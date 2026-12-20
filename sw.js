@@ -3,8 +3,8 @@
    everything else (fonts, links to other sites) goes to the network as usual. */
 "use strict";
 
-var SHELL_CACHE = "mawaqit-shell-v1";
-var PAGE_CACHE = "mawaqit-mushaf-v1";
+var SHELL_CACHE = "mawaqit-shell-v2";
+var PAGE_CACHE = "mawaqit-mushaf-v2";
 var SHELL_FILES = ["./", "index.html", "mushaf.js", "adhkar.js", "mushaf/pages.js"];
 
 self.addEventListener("install", function (event) {
@@ -35,7 +35,7 @@ self.addEventListener("fetch", function (event) {
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) { return; }
 
-  if (/\/mushaf\/p\/\d{3}\.[a-z0-9]+$/.test(url.pathname)) {
+  if (/\/mushaf\/[a-z0-9]{1,8}\/\d{3}\.[a-z0-9]+$/.test(url.pathname)) {
     // A Mushaf page never changes: the phone's copy first, the network only once.
     event.respondWith(
       caches.open(PAGE_CACHE).then(function (cache) {

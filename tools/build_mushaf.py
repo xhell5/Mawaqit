@@ -13,6 +13,7 @@ What it does, for each of the 604 pages:
   3. saves the result as a lossless WebP image, so no pixel of the drawing is altered.
 It then writes mushaf/pages.js (what the reader needs to know) and mushaf/SOURCE.txt
 (where the pages come from and the fingerprint of every source file).
+The reader shows a coloured copy of these pages: run tools/recolour_pages.py afterwards.
 
 Usage:  build_mushaf.py <folder with the 604 .ai files> <site folder> [--zip-sha256 HEX]
 Needs:  pdftoppm (Poppler), Python 3 with Pillow (WebP support).
@@ -148,10 +149,14 @@ def main():
             f.write("بصمة الملف (SHA-256): %s\n" % args.zip_sha256.lower())
         f.write("\nالصور في المجلد p هي صفحات تلك النسخة كما هي: رُسمت كل صفحة من ملفها، وقُصّ الهامش\n")
         f.write("الأبيض الفارغ فقط، وحُفظت بصيغة WebP بلا فقد. لم يُغيَّر شيء من الرسم.\n")
+        f.write("القارئ يعرض صفحات المجلد g: وهي هذه الصفحات نفسها بعد تغيير لون الورق ولون الزخرفة\n")
+        f.write("فقط، وتفصيل ذلك والتحقق منه في الملف COLOURED.txt.\n")
         f.write("\nMadinah Mushaf (Hafs), 1441 AH edition, digital copy published by the King Fahd\n")
         f.write("Complex for the Printing of the Holy Quran. Each image in p/ is one page of that\n")
         f.write("copy, drawn from its source file, with only the blank paper margin cut away, and\n")
         f.write("stored as lossless WebP (%d x %d). Built by tools/build_mushaf.py.\n" % (width, height))
+        f.write("The reader shows the pages in g/: these same pages with the paper colour and the\n")
+        f.write("decoration colour replaced and nothing else (see COLOURED.txt).\n")
         f.write("\npage  sha256 of the source page file  ->  sha256 of the image\n")
         for r in results:
             f.write("%03d  %s  %s\n" % (r["page"], r["source_sha256"], r["sha256"]))

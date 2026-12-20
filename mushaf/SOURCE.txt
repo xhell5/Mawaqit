@@ -6,11 +6,15 @@ https://qurancomplex.gov.sa/mushaf-printing
 
 الصور في المجلد p هي صفحات تلك النسخة كما هي: رُسمت كل صفحة من ملفها، وقُصّ الهامش
 الأبيض الفارغ فقط، وحُفظت بصيغة WebP بلا فقد. لم يُغيَّر شيء من الرسم.
+القارئ يعرض صفحات المجلد g: وهي هذه الصفحات نفسها بعد تغيير لون الورق ولون الزخرفة
+فقط، وتفصيل ذلك والتحقق منه في الملف COLOURED.txt.
 
 Madinah Mushaf (Hafs), 1441 AH edition, digital copy published by the King Fahd
 Complex for the Printing of the Holy Quran. Each image in p/ is one page of that
 copy, drawn from its source file, with only the blank paper margin cut away, and
 stored as lossless WebP (1200 x 1730). Built by tools/build_mushaf.py.
+The reader shows the pages in g/: these same pages with the paper colour and the
+decoration colour replaced and nothing else (see COLOURED.txt).
 
 page  sha256 of the source page file  ->  sha256 of the image
 001  78aa4f5dcfab4fcf4b4b8fa8814990233320bca72520dc0982f92034cdaaf58f  dc06ed89f81bf92e6e50112c9e6827d8712a840b044a8d99fa614cdbfd386e87

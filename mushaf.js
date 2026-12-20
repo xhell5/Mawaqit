@@ -1,9 +1,11 @@
 /* Mushaf reader.
    Shows the page images of the Madinah Mushaf (Hafs, 1441 AH edition) published by the
    King Fahd Complex, one page at a time, turning right to left like the printed Mushaf.
-   The page images live in mushaf/p/001 … 604 and are described by mushaf/pages.js
-   (window.MUSHAF_PAGES). When that file is missing the reader stays closed and the
-   page shows the Complex's official app instead. */
+   The page images are described by mushaf/pages.js (window.MUSHAF_PAGES): the pages as
+   drawn from the Complex's file are in mushaf/p/001 … 604, and the pages shown are the
+   same ones with the paper and decoration colours changed, in the folder that file
+   names (mushaf/g). When that file is missing the reader stays closed and the page
+   shows the Complex's official app instead. */
 (function () {
   "use strict";
 
@@ -34,11 +36,12 @@
              302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
 
   var PAGE_KEY = "mawaqit-mushaf-page";
-  var PAGE_CACHE = "mawaqit-mushaf-v1";
+  var PAGE_CACHE = "mawaqit-mushaf-v2";
 
   // The index above is for the 604-page Mushaf only, so nothing else is accepted.
   var info = window.MUSHAF_PAGES;
   var TOTAL = info && info.count === 604 && /^[a-z0-9]{2,5}$/.test(info.ext || "") ? 604 : 0;
+  var DIR = info && /^[a-z0-9]{1,8}$/.test(info.dir || "") ? info.dir : "p";
 
   var DIGITS = "٠١٢٣٤٥٦٧٨٩";
   function ar(n) {
@@ -49,7 +52,7 @@
     return parseInt(latin, 10);
   }
   function pad3(n) { return ("00" + n).slice(-3); }
-  function pageUrl(n) { return "mushaf/p/" + pad3(n) + "." + info.ext; }
+  function pageUrl(n) { return "mushaf/" + DIR + "/" + pad3(n) + "." + info.ext; }
   function clampPage(n) { return Math.max(1, Math.min(TOTAL, n)); }
   function juzOf(page) {
     var j = 1;
@@ -69,6 +72,8 @@
   var indexDialog = byId("mushaf-index");
 
   var slides = [];      // slides[0] is page 1
+  var notes = [];       // the short line shown until a page's image arrives
+  var images = [];
   var withImage = {};   // pages whose image is loading or loaded
   var current = 0;      // 0 until the reader has been opened
   var isOpen = false;
@@ -88,8 +93,8 @@
     if (n < 1 || n > TOTAL || withImage[n]) { return; }
     withImage[n] = true;
     var slide = slides[n - 1];
-    var note = slide.firstChild;
-    var img = slide.lastChild;
+    var note = notes[n - 1];
+    var img = images[n - 1];
     slide.classList.remove("failed");
     note.textContent = plainNote(n);
     img.onload = function () { slide.classList.add("loaded"); };
@@ -103,7 +108,7 @@
   }
   function unload(n) {
     var slide = slides[n - 1];
-    var img = slide.lastChild;
+    var img = images[n - 1];
     img.onload = null;
     img.onerror = null;
     img.removeAttribute("src");
@@ -132,10 +137,16 @@
       img.alt = "الصفحة " + ar(n) + " من المصحف الشريف";
       img.decoding = "async";
       img.draggable = false;
-      slide.appendChild(note);
-      slide.appendChild(img);
+      // The leaf has the shape of the printed page; its frame is drawn by the style sheet.
+      var leaf = document.createElement("div");
+      leaf.className = "leaf";
+      leaf.appendChild(note);
+      leaf.appendChild(img);
+      slide.appendChild(leaf);
       all.appendChild(slide);
       slides.push(slide);
+      notes.push(note);
+      images.push(img);
     }
     scroller.appendChild(all);
     if (info.width > 0 && info.height > 0) {
@@ -146,6 +157,46 @@
       var slide = event.target.closest ? event.target.closest(".mushaf-slide.failed") : null;
       if (slide) { load(Number(slide.dataset.page)); }
     });
+  }
+
+  // ---- Room for the page ----
+  // The page gets the room first: it is made as large as the screen allows inside its
+  // frame. Only the height left over goes to the two cartouches, which shrink on a
+  // shorter screen and are left out when there is no room for them.
+  var FRAME = 6;        // the width of the frame around the leaf, as in the style sheet
+  var lowAndWide = window.matchMedia ? window.matchMedia("(orientation: landscape) and (max-height: 560px)") : null;
+  function fit() {
+    var w = scroller.clientWidth;
+    var h = scroller.clientHeight;
+    if (!w || !h) { return; }
+    var ratio = info.width > 0 && info.height > 0 ? info.width / info.height : 1200 / 1730;
+    var sideways = !!(lowAndWide && lowAndWide.matches);
+    var leafW = Math.floor(sideways ? w - 4 * FRAME : Math.min(w - 4 * FRAME, (h - 2 * FRAME - 8) * ratio));
+    var cart = 0;
+    var gap = 6;
+    if (!sideways) {
+      var left = h - leafW / ratio - 2 * FRAME - 8;       // height not used by the framed page
+      cart = Math.min(46, Math.floor((left - 2 * gap) / 2));
+      if (cart < 18) { cart = 0; }
+    }
+    scroller.style.setProperty("--leaf-w", Math.max(120, leafW) + "px");
+    scroller.style.setProperty("--cart-h", cart + "px");
+    scroller.style.setProperty("--cart-gap", (cart ? gap : 0) + "px");
+    scroller.classList.toggle("no-cart", !cart);
+  }
+
+  // The browser's own bar takes the reader's green while the Mushaf is open.
+  var barColour = null;
+  function tintBrowser(on) {
+    if (on && !barColour) {
+      barColour = document.createElement("meta");
+      barColour.name = "theme-color";
+      barColour.content = "#0C4A35";
+      document.head.appendChild(barColour);
+    } else if (!on && barColour) {
+      barColour.parentNode.removeChild(barColour);
+      barColour = null;
+    }
   }
 
   // ---- Which page is open ----
@@ -272,7 +323,8 @@
   }
   function savedCount() {
     return caches.open(PAGE_CACHE).then(function (cache) { return cache.keys(); }).then(function (keys) {
-      return keys.filter(function (request) { return /\/mushaf\/p\/\d{3}\.[a-z0-9]+$/.test(request.url); }).length;
+      var ours = new RegExp("/mushaf/" + DIR + "/\\d{3}\\.[a-z0-9]+$");
+      return keys.filter(function (request) { return ours.test(request.url); }).length;
     });
   }
   function paintOffline(saved) {
@@ -369,7 +421,7 @@
       if (!isOpen || !current) { return; }
       var keep = current;
       holdUntil = Date.now() + 400;
-      requestAnimationFrame(function () { goTo(keep, false); });
+      requestAnimationFrame(function () { fit(); goTo(keep, false); });
     });
   }
 
@@ -388,12 +440,15 @@
       fallback.hidden = true;
       reader.hidden = false;
       indexOpen.hidden = false;
+      tintBrowser(true);
       buildSlides();
+      fit();
       goTo(page >= 1 && page <= TOTAL ? page : (remembered() || 1), false);
     },
     close: function () {
       isOpen = false;
       document.body.classList.remove("reading");
+      tintBrowser(false);
       if (indexDialog.open) { closeIndex(); }
     }
   };

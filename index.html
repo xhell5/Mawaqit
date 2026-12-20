@@ -240,9 +240,37 @@ p { margin: 0; }
 body.reading .masthead, body.reading footer { display: none; }
 body.reading .page { max-width: none; padding: 0; gap: 0; }
 body.reading #view-mushaf { height: 100vh; height: 100dvh; gap: 0; }
-body.reading .reader-bar { padding: 6px 14px; border-bottom: 1px solid var(--line); }
-body.reading .reader-bar .back { margin-inline-start: -8px; }
-body.reading .reader-bar h2 { font-size: 1.2rem; }
+/* The look of the reader, the same by day and by night: deep green bars with gold
+   buttons, a green ground with a faint lattice of eight-pointed stars, and the page
+   inside a gold and green frame. Where the screen is tall enough, a gold cartouche
+   sits above and below the page; the page itself always gets the room first. */
+body.reading {
+  --frame-deep: #0C4A35;
+  --frame-ground: #0F5A40;
+  --frame-gold: #D9B45A;
+  --frame-on-gold: #23301F;
+  --frame-paper: #FCF6E6;
+  background: var(--frame-deep);
+}
+body.reading .reader-bar {
+  padding: 6px 14px;
+  background: var(--frame-deep);
+  border-bottom: 1px solid var(--frame-gold);
+  color: #FFFFFF;
+}
+body.reading .reader-bar .back { margin-inline-start: -8px; color: #FFFFFF; }
+body.reading .reader-bar h2 { font-size: 1.2rem; color: #FFFFFF; white-space: nowrap; }
+body.reading .reader-bar .bar-btn {
+  background: var(--frame-gold);
+  border-color: var(--frame-gold);
+  color: var(--frame-on-gold);
+}
+body.reading .reader-bar :focus-visible, body.reading .reader-nav :focus-visible { outline-color: #FFFFFF; }
+@media (max-width: 350px) {
+  body.reading .reader-bar { padding-inline: 10px; }
+  body.reading .reader-bar h2 { font-size: 1.05rem; }
+  body.reading .reader-bar .bar-btn { padding-inline: 12px; }
+}
 .reader { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .mushaf-scroller {
   flex: 1 1 auto;
@@ -253,25 +281,53 @@ body.reading .reader-bar h2 { font-size: 1.2rem; }
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  background: #0F5A40 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46' fill='none' stroke='%23d9b45a' stroke-opacity='.32'%3E%3Cpolygon points='36.9,28.7 31.1,31.1 28.7,36.9 23.0,34.5 17.3,36.9 14.9,31.1 9.1,28.7 11.5,23.0 9.1,17.3 14.9,14.9 17.3,9.1 23.0,11.5 28.7,9.1 31.1,14.9 36.9,17.3 34.5,23.0'/%3E%3Cpath d='M0,0 L8,8 M46,0 L38,8 M0,46 L8,38 M46,46 L38,38'/%3E%3C/svg%3E") center top / 46px 46px;
+  /* mushaf.js sets these three from the room there is */
+  --leaf-w: min(calc(100vw - 24px), calc((100vh - 150px) * 1200 / 1730));
+  --cart-h: 0px;
+  --cart-gap: 8px;
 }
 .mushaf-scroller::-webkit-scrollbar { display: none; }
 .mushaf-slide {
-  position: relative;
   flex: 0 0 100%;
   min-width: 0;
   height: 100%;
   scroll-snap-align: center;
   scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cart-gap);
+}
+.mushaf-slide::before, .mushaf-slide::after {
+  content: "";
+  flex: 0 0 var(--cart-h);
+  width: calc(var(--cart-h) * 372 / 46);
+  max-width: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 372 46'%3E%3Cpath d='M70,6 H302 Q318,6 326,23 Q318,40 302,40 H70 Q54,40 46,23 Q54,6 70,6 Z' fill='%230c4a35' stroke='%23d9b45a' stroke-width='1.6'/%3E%3Cg fill='%23d9b45a'%3E%3Cpolygon points='196.2,27.2 192.0,29.0 190.2,33.2 186.0,31.4 181.8,33.2 180.0,29.0 175.8,27.2 177.6,23.0 175.8,18.8 180.0,17.0 181.8,12.8 186.0,14.6 190.2,12.8 192.0,17.0 196.2,18.8 194.4,23.0'/%3E%3Cpolygon points='30.3,26.4 26.9,27.9 25.4,31.3 22.0,29.9 18.6,31.3 17.1,27.9 13.7,26.4 15.1,23.0 13.7,19.6 17.1,18.1 18.6,14.7 22.0,16.1 25.4,14.7 26.9,18.1 30.3,19.6 28.9,23.0'/%3E%3Cpolygon points='358.3,26.4 354.9,27.9 353.4,31.3 350.0,29.9 346.6,31.3 345.1,27.9 341.7,26.4 343.1,23.0 341.7,19.6 345.1,18.1 346.6,14.7 350.0,16.1 353.4,14.7 354.9,18.1 358.3,19.6 356.9,23.0'/%3E%3C/g%3E%3Cg fill='none' stroke='%23d9b45a'%3E%3Cpolygon points='125.5,25.3 123.2,26.2 122.3,28.5 120.0,27.6 117.7,28.5 116.8,26.2 114.5,25.3 115.4,23.0 114.5,20.7 116.8,19.8 117.7,17.5 120.0,18.4 122.3,17.5 123.2,19.8 125.5,20.7 124.6,23.0'/%3E%3Cpolygon points='257.5,25.3 255.2,26.2 254.3,28.5 252.0,27.6 249.7,28.5 248.8,26.2 246.5,25.3 247.4,23.0 246.5,20.7 248.8,19.8 249.7,17.5 252.0,18.4 254.3,17.5 255.2,19.8 257.5,20.7 256.6,23.0'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mushaf-scroller.no-cart .mushaf-slide::before,
+.mushaf-scroller.no-cart .mushaf-slide::after { display: none; }
+/* The leaf is exactly the shape of the printed page; the frame is drawn around it. */
+.leaf {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--leaf-w);
+  aspect-ratio: var(--page-ratio, 1200 / 1730);
+  margin: 6px;
   display: grid;
   place-items: center;
+  background: #FCF6E6;
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px #D9B45A, 0 0 0 4px #0C4A35, 0 0 0 6px #D9B45A;
 }
-.mushaf-slide img {
+.leaf img {
   display: none;
   position: absolute;
-  inset: 4px;
-  width: calc(100% - 8px);
-  height: calc(100% - 8px);
-  object-fit: contain;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -280,13 +336,13 @@ body.reading .reader-bar h2 { font-size: 1.2rem; }
    instead and is read by moving down it. */
 @media (orientation: landscape) and (max-height: 560px) {
   .mushaf-scroller { overflow-y: auto; }
-  .mushaf-slide { height: auto; align-self: flex-start; aspect-ratio: var(--page-ratio, 1200 / 1730); }
+  .mushaf-slide { height: auto; align-self: flex-start; justify-content: flex-start; padding: 8px 0; }
 }
 .mushaf-slide.loaded .slide-note { display: none; }
-.slide-note { max-width: 300px; padding: 20px; text-align: center; color: var(--muted); }
+.slide-note { max-width: 300px; padding: 20px; text-align: center; color: #5C6B62; }
 .mushaf-slide.failed .slide-note {
-  color: var(--ink);
-  border: 1.5px dashed var(--line);
+  color: #1F2A24;
+  border: 1.5px dashed #C9B98C;
   border-radius: 12px;
   cursor: pointer;
 }
@@ -297,15 +353,16 @@ body.reading .reader-bar h2 { font-size: 1.2rem; }
   gap: 8px;
   padding: 8px 14px;
   padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
+  background: #0C4A35;
+  border-top: 1px solid #D9B45A;
 }
 .nav-btn {
   min-height: 48px;
   padding: 6px 10px;
   border-radius: 12px;
-  border: 1.5px solid var(--green-strong);
-  background: var(--green-strong);
-  color: var(--on-green);
+  border: 1.5px solid #D9B45A;
+  background: #D9B45A;
+  color: #23301F;
   font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 600;
@@ -317,7 +374,7 @@ body.reading .reader-bar h2 { font-size: 1.2rem; }
   padding: 6px 12px;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: #FFFFFF;
   font-family: var(--font-body);
   font-size: 0.98rem;
   font-weight: 500;
@@ -593,7 +650,7 @@ a:focus-visible, button:focus-visible {
           <ol class="index-list" id="index-surahs"></ol>
           <ol class="index-list" id="index-juz" hidden></ol>
 
-          <p class="source-note">صفحات المصحف من النسخة الرقمية لمصحف المدينة النبوية برواية حفص (طبعة عام ١٤٤١هـ) الصادرة عن مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، معروضة كما هي دون أي تغيير.
+          <p class="source-note">صفحات المصحف من النسخة الرقمية لمصحف المدينة النبوية برواية حفص (طبعة عام ١٤٤١هـ) الصادرة عن مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة. النص والرسم كما صدرا عن المجمع دون أي تغيير، وغُيّر لونان فقط: لون الورق من الأبيض إلى الكريمي، ولون الزخرفة من الأخضر إلى الذهبي.
             <a class="plain-link" href="https://qurancomplex.gov.sa/" rel="noopener" dir="ltr">qurancomplex.gov.sa</a>
           </p>
         </div>
@@ -630,8 +687,8 @@ a:focus-visible, button:focus-visible {
 </div>
 
 <script src="adhkar.js"></script>
-<script src="mushaf/pages.js"></script>
-<script src="mushaf.js"></script>
+<script src="mushaf/pages.js?v=2"></script>
+<script src="mushaf.js?v=2"></script>
 <script>
 (function () {
   "use strict";
